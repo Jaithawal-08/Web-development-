@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spotify Clone</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+    body { background: #121212; color: #fff; display: flex; flex-direction: column; height: 100vh; }
+
+    .container { display: flex; flex: 1; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px; background: #000; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+    .logo img { width: 35px; }
+    .sidebar ul { list-style: none; }
+    .sidebar ul li {
+      padding: 10px 0; cursor: pointer; font-size: 16px;
+      transition: 0.3s;
+    }
+    .sidebar ul li:hover { color: #1db954; }
+    .sidebar ul li i { margin-right: 10px; }
+    .sidebar-bottom { font-size: 13px; color: #bbb; }
+    .sidebar-bottom ul li { padding: 6px 0; cursor: pointer; }
+    .sidebar-bottom ul li:hover { color: #fff; }
+
+    /* Main Content */
+    .main-content {
+      flex: 1; padding: 20px; background: #181818;
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    }
+    .header .buttons button {
+      margin-left: 10px; padding: 6px 16px; border-radius: 20px;
+      border: none; cursor: pointer; font-weight: bold;
+    }
+    .btn-signup { background: transparent; color: #bbb; }
+    .btn-signup:hover { color: #fff; }
+    .btn-login { background: #fff; color: #000; }
+    .btn-login:hover { transform: scale(1.05); }
+
+    #searchBar { display: none; margin-bottom: 20px; }
+    #searchInput {
+      width: 100%; padding: 10px; border-radius: 20px; border: none;
+      outline: none; font-size: 14px;
+    }
+
+    .songs-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 20px;
+    }
+    .song-card {
+      background: #282828; padding: 15px; border-radius: 10px;
+      cursor: pointer; transition: 0.3s; position: relative;
+    }
+    .song-card:hover { background: #333; transform: scale(1.05); }
+    .song-card img { width: 100%; border-radius: 8px; margin-bottom: 10px; }
+    .song-card h3 { font-size: 16px; margin-bottom: 5px; }
+    .song-card p { font-size: 13px; color: #bbb; }
+    .play-overlay {
+      position: absolute; bottom: 60px; right: 15px; background: #1db954;
+      border-radius: 50%; padding: 10px; display: none;
+    }
+    .song-card:hover .play-overlay { display: block; }
+
+    /* Footer links */
+    .footer {
+      margin-top: 40px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; color: #bbb; font-size: 14px;
+    }
+    .footer div { margin-bottom: 20px; }
+    .footer h4 { margin-bottom: 10px; color: #fff; }
+
+    /* Player */
+    .player {
+      height: 100px; background: #181818;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 30px; border-top: 1px solid #333;
+    }
+    .player-left { display: flex; align-items: center; gap: 15px; }
+    .player-left img { width: 60px; height: 60px; border-radius: 8px; }
+    .controls { display: flex; align-items: center; gap: 20px; }
+    .controls i { cursor: pointer; font-size: 22px; }
+    .progress {
+      flex: 1; display: flex; align-items: center; gap: 10px; margin: 0 30px;
+    }
+    .progress input { width: 100%; }
+    .volume { display: flex; align-items: center; gap: 10px; }
+    .volume input { width: 100px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div>
+        <div class="logo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg" alt="Spotify Logo">
+          <h2>Spotify</h2>
+        </div>
+        <ul>
+          <li><i class="fa-solid fa-house"></i> Home</li>
+          <li id="searchBtn"><i class="fa-solid fa-magnifying-glass"></i> Search</li>
+          <li><i class="fa-solid fa-book"></i> Your Library</li>
+        </ul>
+      </div>
+      <div class="sidebar-bottom">
+        <ul>
+          <li>About</li>
+          <li>Contact</li>
+          <li>Privacy</li>
+          <li>Terms</li>
+          <li>Help</li>
+          <li id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header">
+        <h1>Spotify Playlists</h1>
+        <div class="buttons">
+          <button class="btn-signup">Sign up</button>
+          <button class="btn-login">Log in</button>
+        </div>
+      </div>
+
+      <div id="searchBar">
+        <input type="text" id="searchInput" placeholder="Search for songs, artists, or albums...">
+      </div>
+
+      <div class="songs-grid" id="songsGrid"></div>
+
+      <!-- Footer links -->
+      <div class="footer">
+        <div>
+          <h4>Company</h4>
+          <p>About</p><p>Jobs</p><p>For the Record</p>
+        </div>
+        <div>
+          <h4>Communities</h4>
+          <p>For Artists</p><p>Developers</p><p>Investors</p>
+        </div>
+        <div>
+          <h4>Useful links</h4>
+          <p>Support</p><p>Free Mobile App</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player -->
+  <div class="player">
+    <div class="player-left">
+      <img id="songCover" src="https://via.placeholder.com/60" alt="">
+      <div>
+        <strong id="songTitle">No song playing</strong>
+        <small id="songArtist">---</small>
+      </div>
+    </div>
+    <div class="controls">
+      <i class="fa-solid fa-backward" id="prevBtn"></i>
+      <i class="fa-solid fa-play" id="playBtn"></i>
+      <i class="fa-solid fa-forward" id="nextBtn"></i>
+    </div>
+    <div class="progress">
+      <span id="currentTime">0:00</span>
+      <input type="range" id="progressBar" value="0" min="0" max="100">
+      <span id="duration">0:00</span>
+    </div>
+    <div class="volume">
+      <i class="fa-solid fa-volume-high"></i>
+      <input type="range" id="volumeControl" min="0" max="1" step="0.01" value="1">
+    </div>
+  </div>
+
+  <script>
+    let songs = [
+      { title: "Song 1", artist: "Artist A", cover: "https://picsum.photos/200?random=1", file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+      { title: "Song 2", artist: "Artist B", cover: "https://picsum.photos/200?random=2", file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+      { title: "Song 3", artist: "Artist C", cover: "https://picsum.photos/200?random=3", file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+      { title: "Song 4", artist: "Artist D", cover: "https://picsum.photos/200?random=4", file: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" }
+    ];
+
+    let currentSongIndex = 0;
+    let audio = new Audio(songs[0].file);
+
+    const songsGrid = document.getElementById("songsGrid");
+    const songTitle = document.getElementById("songTitle");
+    const songArtist = document.getElementById("songArtist");
+    const songCover = document.getElementById("songCover");
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+    const volumeControl = document.getElementById("volumeControl");
+
+    // Render songs
+    songs.forEach((song, i) => {
+      let card = document.createElement("div");
+      card.classList.add("song-card");
+      card.innerHTML = `
+        <img src="${song.cover}" alt="">
+        <h3>${song.title}</h3><p>${song.artist}</p>
+        <div class="play-overlay"><i class="fa-solid fa-play"></i></div>`;
+      card.addEventListener("click", () => playSong(i));
+      songsGrid.appendChild(card);
+    });
+
+    function formatTime(sec) {
+      let m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" + s : s}`;
+    }
+    function playSong(index) {
+      currentSongIndex = index;
+      audio.src = songs[index].file;
+      songTitle.innerText = songs[index].title;
+      songArtist.innerText = songs[index].artist;
+      songCover.src = songs[index].cover;
+      audio.play();
+      playBtn.classList.replace("fa-play", "fa-pause");
+    }
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) { audio.play(); playBtn.classList.replace("fa-play","fa-pause"); }
+      else { audio.pause(); playBtn.classList.replace("fa-pause","fa-play"); }
+    });
+    nextBtn.addEventListener("click", () => playSong((currentSongIndex+1)%songs.length));
+    prevBtn.addEventListener("click", () => playSong((currentSongIndex-1+songs.length)%songs.length));
+
+    audio.addEventListener("timeupdate", () => {
+      progressBar.value = (audio.currentTime / audio.duration) * 100;
+      currentTimeEl.innerText = formatTime(audio.currentTime);
+      durationEl.innerText = formatTime(audio.duration || 0);
+    });
+    progressBar.addEventListener("input", () => audio.currentTime = (progressBar.value/100)*audio.duration);
+    volumeControl.addEventListener("input", () => audio.volume = volumeControl.value);
+
+    // Search Toggle
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      let searchBar = document.getElementById("searchBar");
+      searchBar.style.display = searchBar.style.display === "block" ? "none" : "block";
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      alert("You have been logged out!");
+      window.location.reload();
+    });
+  </script>
+</body>
+</html>
